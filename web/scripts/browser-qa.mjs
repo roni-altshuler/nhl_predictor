@@ -51,6 +51,76 @@ try {
     const licenses=page.getByRole('link',{name:'Dependency licenses',exact:true});assert.equal(await licenses.getAttribute('href'),`${new URL(`${base}/`).pathname}THIRD_PARTY_NOTICES.md`)
     const noticeResponse=await page.request.get(new URL(await licenses.getAttribute('href'),base).href);assert.equal(noticeResponse.status(),200);assert.equal(await noticeResponse.text(),await readFile('public/THIRD_PARTY_NOTICES.md','utf8'))
   })
+  // Let the browser scroll on real keyboard input. Locator clicks can scroll a hidden target into view.
+  const tabTo = async (target, key = 'Tab') => {
+    for (let i = 0; i < 24; i++) {
+      await page.keyboard.press(key)
+      const focus = await page.evaluate(() => {
+        const el = document.activeElement, rect = el.getBoundingClientRect()
+        const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2
+        const visibleAt = (left, top) => el.contains(document.elementFromPoint(left, top))
+        return {
+          name: el.getAttribute('aria-label') || el.closest('label')?.innerText.split('\n')[0] || el.innerText,
+          visible: visibleAt(x, y) && visibleAt(x, rect.top + 1) && visibleAt(x, rect.bottom - 1)
+            && visibleAt(rect.left + 1, y) && visibleAt(rect.right - 1, y),
+        }
+      })
+      assert.ok(focus.visible, `Hidden focus at ${page.viewportSize().width}px: ${focus.name}`)
+      if (await target.evaluate(el => el === document.activeElement)) return
+    }
+    assert.fail(`Keyboard did not reach ${target}`)
+  }
+  await check('mobile navigation leaves focused game filters and coverage link visible', async () => {
+    for (const [width, height] of [[320, 568], [390, 844], [667, 375]]) {
+      await page.setViewportSize({width, height})
+      await go('#/')
+      await main.getByRole('link', {name: 'Explore sample games'}).click()
+      const coverage = main.getByRole('link', {name: /Why are five IDs excluded/})
+      await coverage.waitFor()
+      await tabTo(coverage)
+      await page.keyboard.press('Enter')
+      await main.getByRole('heading', {name: 'Method & coverage', exact: true}).waitFor()
+    }
+  })
+  const checkTableLink = async link => {
+    await tabTo(link)
+    const fits = await link.evaluate(el => {
+      const box = el.getBoundingClientRect(), clip = el.closest('.table-scroll').getBoundingClientRect()
+      const style = getComputedStyle(el), ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+      return box.left - ring >= clip.left && box.right + ring <= clip.right
+    })
+    assert.ok(fits, 'Table edges must leave room for the focus outline')
+  }
+  await check('game history and team tables reveal focused links and their outlines', async () => {
+    await page.setViewportSize({width: 320, height: 568})
+    await go('#/games')
+    await main.locator('.game-card').last().click()
+    const earlier = main.getByRole('link', {name: /Inspect earlier game/}).first()
+    await earlier.waitFor()
+    await checkTableLink(earlier)
+    const href = await earlier.getAttribute('href')
+    await page.keyboard.press('Enter')
+    await page.waitForURL(url => url.hash === href)
+    await noOverflow()
+    await page.setViewportSize({width: 844, height: 390})
+    await go('#/teams')
+    await checkTableLink(main.getByRole('link', {name: 'Team AAA', exact: true}))
+  })
+  await check('short sidebar exposes its last links by keyboard and wheel', async () => {
+    await page.setViewportSize({width: 844, height: 390})
+    await go('#/games')
+    const sidebar = page.getByRole('complementary', {name: 'Application sidebar'})
+    const method = sidebar.getByRole('link', {name: 'Method & coverage'})
+    await tabTo(method, 'Shift+Tab')
+    await page.keyboard.press('Enter')
+    await main.getByRole('heading', {name: 'Method & coverage', exact: true}).waitFor()
+    await sidebar.hover()
+    await page.mouse.wheel(0, -800)
+    await page.waitForFunction(() => document.querySelector('.sidebar').scrollTop === 0)
+    await page.mouse.wheel(0, 800)
+    await page.waitForFunction(() => document.querySelector('.sidebar-note a').getBoundingClientRect().bottom <= innerHeight)
+    await noOverflow()
+  })
   const routes=[['overview','#/'],['games','#/games'],['game','#/games/nhl%3A2024020008'],['teams','#/teams'],['team','#/teams/AAA'],['lab','#/lab'],['record','#/accuracy'],['method','#/method']]
   for(const width of [1440,768,390,320]) for(const [name,hash] of routes) await check(`responsive ${name} ${width}`,async()=>{await page.setViewportSize({width,height:width>800?1000:844});await go(hash);await noOverflow();await page.screenshot({path:path.join(output,`${name}-${width}.png`),fullPage:true});if(width===390)await axe(`${name}-mobile`)})
   await page.setViewportSize({width:1440,height:1000})

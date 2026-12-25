@@ -1,3 +1,5 @@
+<img src="docs/assets/blue-line.png" width="80" height="80" alt="Blue Line logo featuring a hockey puck and a branching network inside a rink arc">
+
 # NHL Predictor
 
 Blue Line is an explorable hockey analysis prototype with a responsive React interface and a reproducible offline Python evaluator. Browse sample games, inspect team ratings, compare hypothetical matchups, and follow a transparent accuracy timeline.
@@ -15,7 +17,7 @@ Blue Line is an explorable hockey analysis prototype with a responsive React int
 | External data adapter | A provisional MoneyPuck-format CSV contract, tested against synthetic inputs |
 | Web interface | Game/day explorer, team profiles, matchup sandbox, cumulative/recent accuracy and coverage notes |
 | Actual NHL coverage | Unavailable; no verified real results, original forecast receipts or live feed |
-| Hosting | GitHub Pages workflow prepared; administrator enablement and live verification pending |
+| Hosting | GitHub Pages is configured for Actions. The project URL and `version.json` returned HTTP 404 on 25 December 2026. Use the local demo below. |
 
 ## Explore the web app locally
 
@@ -43,7 +45,7 @@ npm --prefix web run preview
 # Open http://127.0.0.1:4173
 ```
 
-`web/dist/version.json` and the footer identify the build commit when built with `APP_COMMIT`, `VERCEL_GIT_COMMIT_SHA` or `GITHUB_SHA`; otherwise they say `local-preview`. The default build also supports a GitHub Pages project path. The Pages deployment job stays disabled until an administrator enables Pages and opts in; see [hosting setup and verification](docs/DEPLOYMENT.md). The existing Vercel configuration describes a static build only and does not grant account access. No public website URL is claimed until deployment and actual live browser verification.
+`web/dist/version.json` and the footer identify the build commit when built with `APP_COMMIT`, `VERCEL_GIT_COMMIT_SHA` or `GITHUB_SHA`. Otherwise they say `local-preview`. The workflow tests both the root and GitHub Pages project paths. Only an opted-in push or manual run on `main` can publish to Pages. See [hosting status and verification](docs/DEPLOYMENT.md). The Vercel configuration only describes a static build.
 
 ## Offline evaluator quick start
 
@@ -127,7 +129,9 @@ npm run test:browser
 cd ..
 ```
 
-Browser QA starts a temporary production preview automatically. It covers desktop, tablet and narrow mobile layouts, accessible controls, filters, record exploration, dialogs, back/forward/reload, unavailable/corrupt data, retry, and interrupted loading. Screenshots and accessibility reports go to ignored `web/test-results/`. Set `PLAYWRIGHT_EXECUTABLE_PATH` only when deliberately using an installed Chromium; CI uses Playwright's pinned browser.
+Browser QA starts a temporary production preview automatically. It covers desktop, tablet and mobile layouts, accessible controls, filters, record exploration, dialogs, back/forward/reload, unavailable/corrupt data, retry, and interrupted loading. It tabs through Games filters and links in game and team tables to check that focus stays visible. It also checks keyboard and wheel access to the last sidebar links in landscape.
+
+Screenshots and accessibility reports go to ignored `web/test-results/`. Set `PLAYWRIGHT_EXECUTABLE_PATH` only when deliberately using an installed Chromium. CI uses Playwright's pinned browser.
 
 ```bash
 # Full standard-library test suite

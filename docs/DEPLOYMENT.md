@@ -2,11 +2,11 @@
 
 The app is compatible with a GitHub Pages project site. The repository is public, so this route is available on GitHub Free. It serves only the reviewed static build and the original artificial fixture; it needs no paid service, server, provider request, API key or personal access token.
 
-**Status:** deployment is prepared, but Pages must be enabled by a repository administrator. A passing build or a skipped deployment job is not proof of a live website. No working public app URL is claimed until the deployed version and user flows have been checked in a browser.
+**Hosting status on 25 December 2026.** Pages was configured for GitHub Actions. Both `https://roni-altshuler.github.io/nhl_predictor/` and its `version.json` returned HTTP 404. The [11 November main run](https://github.com/roni-altshuler/nhl_predictor/actions/runs/42987795577) passed the checks and skipped the Pages upload and deployment. The current opt-in value is unverified. Use the [local synthetic demo](../README.md#explore-the-web-app-locally) while the public site is unavailable.
 
-## One-time administrator setup
+## Administrator steps for an approved release
 
-1. Open [repository Settings → Pages](https://github.com/roni-altshuler/nhl_predictor/settings/pages). Under **Build and deployment**, select **GitHub Actions** as the source. Keep the default project site; no custom domain or paid plan is required.
+1. Open [repository Settings → Pages](https://github.com/roni-altshuler/nhl_predictor/settings/pages). Under **Build and deployment**, verify that **GitHub Actions** is the source. Keep the default project site.
 2. Open [Settings → Secrets and variables → Actions → Variables](https://github.com/roni-altshuler/nhl_predictor/settings/variables/actions). Add the nonsecret repository variable `NHL_PAGES_ENABLED` with value `true` only after Pages is enabled. No secret/token is needed.
 3. Open **Actions → Prototype checks → Run workflow**, select `main`, and run it. The workflow runs the full Python checks and both web targets before deploying. Future main pushes follow the same gates automatically. Honor any existing environment approval rules; do not weaken them.
 4. Inspect the **Deploy GitHub Pages** job. Use its reported `page_url` and deployment commit, then complete the live verification below. The expected default project path is `/nhl_predictor/`; the inferred host is `roni-altshuler.github.io`. These are configuration expectations, not a verified working website link.
