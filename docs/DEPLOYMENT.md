@@ -8,7 +8,7 @@ The app is compatible with a GitHub Pages project site. The repository is public
 
 1. Open [repository Settings → Pages](https://github.com/roni-altshuler/nhl_predictor/settings/pages). Under **Build and deployment**, verify that **GitHub Actions** is the source. Keep the default project site.
 2. Open [Settings → Secrets and variables → Actions → Variables](https://github.com/roni-altshuler/nhl_predictor/settings/variables/actions). Add the nonsecret repository variable `NHL_PAGES_ENABLED` with value `true` only after Pages is enabled. No secret/token is needed.
-3. Open **Actions → Prototype checks → Run workflow**, select `main`, and run it. The workflow runs the full Python checks and both web targets before deploying. Future main pushes follow the same gates automatically. Honor any existing environment approval rules; do not weaken them.
+3. Confirm that `main` points to the approved commit. In **Actions → Prototype checks → Run workflow**, select `main` and check **Publish the verified main build to GitHub Pages** (`deploy_pages`) for this release. Leave it unchecked for a checks-only run. Preserve all existing `github-pages` environment approvals.
 4. Inspect the **Deploy GitHub Pages** job. Use its reported `page_url` and deployment commit, then complete the live verification below. The expected default project path is `/nhl_predictor/`; the inferred host is `roni-altshuler.github.io`. These are configuration expectations, not a verified working website link.
 
 The current connector cannot enable repository Pages settings or edit repository variables. An administrator must perform these steps through normal supported GitHub settings. Do not broaden global workflow permissions, add a PAT, auto-enable Pages with an elevated token, or retry a denied operation through another route. If an organization policy or environment rule blocks deployment, preserve it and report the exact blocker.
@@ -17,11 +17,13 @@ The current connector cannot enable repository Pages settings or edit repository
 
 `.github/workflows/ci.yml` retains the full Python suite and runs the web suite at both `/` and `/nhl_predictor/`. Each target uses the same lockfile and runs lint, strict types, unit tests, production build and the complete responsive browser campaign. The default root build remains suitable for other static hosts.
 
-The Pages target uploads only `web/dist`, after its browser QA passes, on an opted-in main push or manual main run. Deployment depends on the Python job and both web targets. PRs and feature branches cannot upload or deploy a Pages artifact. The deploy job consumes that tested artifact without rebuilding or checking out other source.
+Pushes and pull requests run the checks only. Even a merge to `main` cannot upload a Pages artifact or deploy it. A release requires `workflow_dispatch` on `refs/heads/main`, the boolean `deploy_pages` input set to `true` for that run, and the repository variable `NHL_PAGES_ENABLED` set to `true`.
+
+Only the Pages build uploads `web/dist` after its browser checks pass. Deployment waits for Python and both web targets to pass and honors the existing environment approvals. It uses the tested artifact from that run without rebuilding or checking out other source.
 
 The default token permission remains `contents: read`. Only the deploy job receives `pages: write` and `id-token: write`, as required by GitHub's official deployment action. It uses the `github-pages` environment, serial deployment concurrency and the built-in workflow token. `configure-pages` has `enablement: false`; it reads the administrator-enabled setup and cannot bootstrap access. Artifacts expire after one day.
 
-If `NHL_PAGES_ENABLED` is absent or not exactly `true`, upload and deployment are deliberately skipped. Ordinary tests still run. Set the variable to `false` to stop future deployments; this does not remove an already published site. No administration or visibility change is performed by this workflow.
+An absent or disabled repository variable prevents publication. GitHub Actions compares strings case-insensitively, so a shell check rejects case variants of `refs/heads/main` or `true` before upload. Disabling the variable leaves any published site in place. The workflow does not change repository settings.
 
 ## Reproduce the project-path build locally
 

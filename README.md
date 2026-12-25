@@ -45,7 +45,7 @@ npm --prefix web run preview
 # Open http://127.0.0.1:4173
 ```
 
-`web/dist/version.json` and the footer identify the build commit when built with `APP_COMMIT`, `VERCEL_GIT_COMMIT_SHA` or `GITHUB_SHA`. Otherwise they say `local-preview`. The workflow tests both the root and GitHub Pages project paths. Only an opted-in push or manual run on `main` can publish to Pages. See [hosting status and verification](docs/DEPLOYMENT.md). The Vercel configuration only describes a static build.
+`web/dist/version.json` and the footer identify the build commit when built with `APP_COMMIT`, `VERCEL_GIT_COMMIT_SHA` or `GITHUB_SHA`. Otherwise they say `local-preview`. Pushes and pull requests test both build paths without publishing, including pushes to `main`. A Pages release requires a manual run on `main` with `deploy_pages` checked and `NHL_PAGES_ENABLED` set to `true`. See [hosting status and verification](docs/DEPLOYMENT.md). The Vercel configuration only describes a static build.
 
 ## Offline evaluator quick start
 

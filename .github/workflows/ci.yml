@@ -5,6 +5,11 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      deploy_pages:
+        description: Publish the verified main build to GitHub Pages
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,11 +78,23 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Responsive production browser QA
         run: npm --prefix web run test:browser
+      # Actions compares strings without regard to case. Reject near matches before upload.
+      - name: Verify the exact release branch and opt-in
+        if: >-
+          matrix.target == 'pages' &&
+          github.event_name == 'workflow_dispatch' && inputs.deploy_pages &&
+          github.ref == 'refs/heads/main' &&
+          vars.NHL_PAGES_ENABLED == 'true'
+        env:
+          PAGES_ENABLED: ${{ vars.NHL_PAGES_ENABLED }}
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main && "$PAGES_ENABLED" == true ]]
       - name: Upload the verified Pages build
         if: >-
           matrix.target == 'pages' &&
+          github.event_name == 'workflow_dispatch' && inputs.deploy_pages &&
           github.ref == 'refs/heads/main' &&
-          (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
           vars.NHL_PAGES_ENABLED == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
@@ -88,8 +105,8 @@ jobs:
     name: Deploy GitHub Pages
     needs: [checks, web]
     if: >-
+      github.event_name == 'workflow_dispatch' && inputs.deploy_pages &&
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       vars.NHL_PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     permissions:
