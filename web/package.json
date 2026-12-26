@@ -12,7 +12,9 @@
     "data:check": "python ../scripts/export_web_demo.py --check",
     "build": "vite build && node scripts/write-version.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "test:browser": "node scripts/browser-qa.mjs"
+    "test:archive": "node scripts/archive-qa.mjs",
+    "test:fixtures": "node scripts/browser-qa.mjs",
+    "test:browser": "npm run test:archive && npm run test:fixtures"
   },
   "dependencies": {
     "@tanstack/react-query": "5.107.1",

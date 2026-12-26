@@ -1,8 +1,10 @@
 # Static hosting with GitHub Pages
 
-The app is compatible with a GitHub Pages project site. The repository is public, so this route is available on GitHub Free. It serves only the reviewed static build and the original artificial fixture; it needs no paid service, server, provider request, API key or personal access token.
+The app serves a static two-season results archive. It needs no live provider, API key, paid service or server function. The earlier artificial fixture stays in the development test harness.
 
-**Hosting status on 25 December 2026.** Pages was configured for GitHub Actions. Both `https://roni-altshuler.github.io/nhl_predictor/` and its `version.json` returned HTTP 404. The [11 November main run](https://github.com/roni-altshuler/nhl_predictor/actions/runs/42987795577) passed the checks and skipped the Pages upload and deployment. The current opt-in value is unverified. Use the [local synthetic demo](../README.md#explore-the-web-app-locally) while the public site is unavailable.
+**Hosting status on December 26, 2026.** Pages was configured for GitHub Actions. The expected project path `https://roni-altshuler.github.io/nhl_predictor/` and its `version.json` both returned HTTP 404. The [merged main run](https://github.com/roni-altshuler/nhl_predictor/actions/runs/51846227449) passed checks and skipped both Pages upload and deployment. GitHub About has no website, the portfolio has no NHL listing, and the README offers [local instructions](../README.md#explore-the-web-app-locally). A configured path does not demonstrate a release.
+
+Before any approval, review [source rights](LICENSING.md), the archive digest and attribution, exact candidate commit, quota headroom and rollback. Retain the prior approved artifact or plan to withdraw the site if this would be the first deployment. Preserve the existing opt-in and environment protections. The following steps are conditional on separate release approval.
 
 ## Administrator steps for an approved release
 
@@ -36,13 +38,14 @@ QA_BASE_PATH=/nhl_predictor/ npm --prefix web run test:browser
 
 For an explicit build identity, set `APP_COMMIT` to the full source SHA during the build. CI uses its checked-out commit. The `version.json` file records that identity and the configured base path; the footer carries the same commit.
 
-Browser QA checks that images, notices, data, generated scripts/styles and the version stay under the configured project path, then exercises every page, normal/repeated/interrupted interactions, error/empty states and narrow layouts. The app uses hash routes, so bookmarked views do not require a server-side fallback. No data or evaluation protocol changes are required for this hosting route.
+Browser QA checks the static results build and its dataset fingerprint. It also runs the artificial fixture in a separate local development harness. The site uses hash routes. A public release must not contain `data/demo.json`, the fixture page or synthetic scores.
 
-## Required live verification after every deployment
+## Required visitor verification after every release
 
-Use the actual deployment output URL, not an assumed URL or build badge. Confirm the expected full commit in `version.json` and the footer, then check desktop and mobile layouts, all navigation and detail links, filters and date boundaries, team sorting/history, matchup controls, accuracy timeline/zero selection, coverage and download, source selection, loading/empty/error/retry and interrupted/repeated flows. Inspect broken assets, browser errors and base-path requests. Test genuine server behavior separately from locally intercepted fault cases.
-
-Record the URL, full version, browser, viewports, passed checks and any untested functionality. Add a website link to README and the repository website field only after it is verified working. If browser or network access is denied, do not retry through another route or claim completion; preserve the deployment and report the exact live-verification gap.
+1. Use the deployed output URL. In a fresh signed-out browser check desktop and mobile, the direct URL, the actual build SHA in the footer and `version.json`, the base path, both season IDs and `archiveSha256` against the reviewed archive lock. Check the served bytes. Reject redirects to unrelated sites, 404s, login walls, generic fallback HTML and stale builds.
+2. Verify results at both season endpoints, team filters and records, date boundaries, game permalinks, earlier-only meeting summaries, OT/SO settlement, neutral flags, data limitations, source and license links and the absence of synthetic or forecast data. Check console errors and asset paths. Run simulated corrupt/missing input scenarios locally only. The read-only archive browser checks support `QA_BASE_URL` with the site URL including its trailing slash, `QA_BASE_PATH` and the approved full `APP_COMMIT` using `npm --prefix web run test:archive`.
+3. After the deployed site is verified, make narrowly reviewed link corrections to GitHub About → Website, README and any existing portfolio listing. Avoid redeploying an unchanged site for metadata changes. Recheck the complete signed-out visitor journey from the portfolio if listed to GitHub, then separately from About and the README to the same canonical site. Verify advertised features on the target release. Record both URLs, effective redirects, status, release and data identities, device widths, observed outcomes and any limitations.
+4. A release remains incomplete until that journey works. If verification fails, avoid claiming completion. Escalate the exact mismatch for correction or an authorized rollback. Do not dispatch new workflows to repair metadata.
 
 ## References
 
