@@ -59,7 +59,7 @@ export function parseDemo(value: unknown): Demo {
 }
 
 export async function fetchDemo(signal: AbortSignal): Promise<Demo> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/demo.json`, { signal })
+  const response = await fetch(`${import.meta.env.BASE_URL}tests/fixtures/demo.json`, { signal })
   if (!response.ok) throw new Error('Demonstration unavailable')
   return parseDemo(await response.json())
 }

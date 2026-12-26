@@ -24,4 +24,4 @@ No new data source is supported until its rights, actual schema, identities, com
 
 ## Publication hygiene
 
-Do not commit provider datasets, private evaluations, notebooks with private output, credentials, `.env` files, transfer links, tokens, caches or generated builds/results. Check the staged file list and diff before each commit and push. A future license choice requires an explicit maintainer decision; do not assume one from public visibility.
+Keep raw provider files, private evaluations, notebooks with private output, credentials, `.env` files, transfer links, tokens, caches or generated builds/results out of Git. The only permitted observed dataset is the [attributed two-season derivative](docs/DATA_SOURCES.md) at `web/public/data/archive.json`, pinned by its digest. Check the staged file list and diff before each commit and push. A future license choice requires an explicit maintainer decision; do not assume one from public visibility.

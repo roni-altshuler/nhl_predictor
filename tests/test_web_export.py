@@ -16,11 +16,11 @@ SPEC.loader.exec_module(EXPORT)
 
 
 class WebExportTests(unittest.TestCase):
-    def test_export_is_deterministic_and_matches_public_bytes(self) -> None:
+    def test_export_is_deterministic_and_matches_fixture_bytes(self) -> None:
         before = (ROOT / "data/synthetic_teams.csv").read_bytes()
         report = EXPORT.build_demo()
         expected = json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n"
-        self.assertEqual((ROOT / "web/public/data/demo.json").read_text(), expected)
+        self.assertEqual((ROOT / "web/tests/fixtures/demo.json").read_text(), expected)
         self.assertEqual(EXPORT.build_demo(), report)
         self.assertEqual((ROOT / "data/synthetic_teams.csv").read_bytes(), before)
         self.assertFalse(report["livePrediction"])

@@ -4,4 +4,4 @@ The two fixture files in this directory contain artificial data for tests and th
 
 The manifest identifies `synthetic-contract-fixture` and the CSV's byte hash. The source URL is null because this is not a provider download. No original pre-game publication timestamp is asserted.
 
-External datasets, acquisition records and generated evaluations must remain outside the repository. See [data-source requirements](../docs/DATA_SOURCES.md) before using actual data.
+Raw provider data and generated evaluations stay outside the repository. The separate web results archive uses a versioned CC BY 4.0 derivative in `web/public/data/archive.json`. See [data-source requirements](../docs/DATA_SOURCES.md) before using actual data.

@@ -6,7 +6,7 @@ import { parseDemo } from '../src/lib/data.ts'
 import { MODELS, filterGames, homeProbability, percentage, replay, score, teamSummary, timeline } from '../src/lib/model.ts'
 import { href, parseRoute, patch } from '../src/lib/router.ts'
 
-const raw: unknown = JSON.parse(readFileSync(new URL('../public/data/demo.json', import.meta.url), 'utf8'))
+const raw: unknown = JSON.parse(readFileSync(new URL('../tests/fixtures/demo.json', import.meta.url), 'utf8'))
 const data = parseDemo(raw), held = data.records.filter(g => g.phase === 'holdout')
 function near(actual: number, expected: number) { assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`) }
 

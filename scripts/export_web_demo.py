@@ -1,4 +1,4 @@
-"""Export only the original artificial fixture for the public web demonstration."""
+"""Export only the original artificial fixture for the local regression harness."""
 from __future__ import annotations
 
 import argparse
@@ -28,7 +28,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    target = ROOT / "web/public/data/demo.json"
+    target = ROOT / "web/tests/fixtures/demo.json"
     payload = json.dumps(build_demo(), sort_keys=True, indent=2, allow_nan=False) + "\n"
     if args.check:
         if not target.is_file() or target.read_text() != payload:
