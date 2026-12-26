@@ -2,9 +2,11 @@
 
 # NHL Predictor
 
-Blue Line is an independent **NHL results archive**. Browse 2,713 completed games from 2017–18 and 2018–19, including the playoffs. Follow a team's record through a date, open a game and compare the two teams through that meeting.
+[**Open Blue Line’s NHL results archive**](https://roni-altshuler.github.io/nhl_predictor/)
 
-**Historical results only.** There is no live service, current schedule or published pregame forecast record. The earlier synthetic evaluator is isolated in the test harness. No artificial examples ship in the static site.
+Browse 2,713 completed games from 2017–18 and 2018–19, including the playoffs. Follow a team's record through a date, open a game and compare the two teams through that meeting.
+
+**Historical results only.** This independent archive has no live scores, current schedule or forecasting model. The synthetic evaluator runs separately for testing. Its examples are excluded from the public site.
 
 | Season | Regular games | Playoff games | Last game |
 | --- | ---: | ---: | --- |
@@ -17,7 +19,7 @@ The archive has game dates and final scores. It lacks verified start times, aren
 
 ## Explore the web app locally
 
-No public deployment is verified. The configured Pages site and its version file returned HTTP 404 on December 26, 2026. Use Node.js 24 LTS for the local archive.
+Use Node.js 24 LTS for the local archive.
 
 ```bash
 npm --prefix web ci
@@ -29,7 +31,7 @@ npm --prefix web run dev
 - **Team records** counts all final winners, including overtime and shootouts. Choose a team to inspect its games. These are win totals without standings points or tiebreak rules.
 - **Sources** explains the date limits and shows the source and snapshot fingerprints. Failed or altered downloads show an error and a retry option. There is no sample fallback.
 
-For the public-data candidate, `web/public/data/archive.json` is a small, deterministic derivative of a versioned CSV. No raw file is required to run the app or its standard tests. To compare against an authorized local copy, follow the [offline verification instructions](docs/DATA_SOURCES.md).
+The public archive uses `web/public/data/archive.json`, a small, deterministic derivative of a versioned CSV. No raw file is required to run the app or its standard tests. To compare against an authorized local copy, follow the [offline verification instructions](docs/DATA_SOURCES.md).
 
 ```bash
 npm --prefix web run build
