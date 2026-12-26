@@ -1,17 +1,17 @@
 # Static hosting with GitHub Pages
 
-The app serves a static two-season results archive. It needs no live provider, API key, paid service or server function. The earlier artificial fixture stays in the development test harness.
+[Blue Line on GitHub Pages](https://roni-altshuler.github.io/nhl_predictor/) serves 2,713 historical NHL results from 2017–18 and 2018–19, including the playoffs. The static site has no live feed or forecasting model. The artificial fixture stays in the development test harness.
 
-**Hosting status on December 26, 2026.** Pages was configured for GitHub Actions. The expected project path `https://roni-altshuler.github.io/nhl_predictor/` and its `version.json` both returned HTTP 404. The [merged main run](https://github.com/roni-altshuler/nhl_predictor/actions/runs/51846227449) passed checks and skipped both Pages upload and deployment. GitHub About has no website, the portfolio has no NHL listing, and the README offers [local instructions](../README.md#explore-the-web-app-locally). A configured path does not demonstrate a release.
+The [first release](https://github.com/roni-altshuler/nhl_predictor/actions/runs/51980898703) published commit [`99fce75`](https://github.com/roni-altshuler/nhl_predictor/commit/99fce750a29091db3892833862f59f77a4e7c03b). Check [version.json](https://roni-altshuler.github.io/nhl_predictor/version.json) for the deployed commit and archive digest. Documentation-only changes can advance `main` without changing the published build.
 
 Before any approval, review [source rights](LICENSING.md), the archive digest and attribution, exact candidate commit, quota headroom and rollback. Retain the prior approved artifact or plan to withdraw the site if this would be the first deployment. Preserve the existing opt-in and environment protections. The following steps are conditional on separate release approval.
 
 ## Administrator steps for an approved release
 
 1. Open [repository Settings → Pages](https://github.com/roni-altshuler/nhl_predictor/settings/pages). Under **Build and deployment**, verify that **GitHub Actions** is the source. Keep the default project site.
-2. Open [Settings → Secrets and variables → Actions → Variables](https://github.com/roni-altshuler/nhl_predictor/settings/variables/actions). Add the nonsecret repository variable `NHL_PAGES_ENABLED` with value `true` only after Pages is enabled. No secret/token is needed.
+2. In [Settings → Secrets and variables → Actions → Variables](https://github.com/roni-altshuler/nhl_predictor/settings/variables/actions), verify that the existing nonsecret repository variable `NHL_PAGES_ENABLED` is exactly `true`.
 3. Confirm that `main` points to the approved commit. In **Actions → Prototype checks → Run workflow**, select `main` and check **Publish the verified main build to GitHub Pages** (`deploy_pages`) for this release. Leave it unchecked for a checks-only run. Preserve all existing `github-pages` environment approvals.
-4. Inspect the **Deploy GitHub Pages** job. Use its reported `page_url` and deployment commit, then complete the live verification below. The expected default project path is `/nhl_predictor/`; the inferred host is `roni-altshuler.github.io`. These are configuration expectations, not a verified working website link.
+4. Inspect the **Deploy GitHub Pages** job. Confirm its `page_url` matches the public archive above, then complete the visitor checks below against the approved commit.
 
 The current connector cannot enable repository Pages settings or edit repository variables. An administrator must perform these steps through normal supported GitHub settings. Do not broaden global workflow permissions, add a PAT, auto-enable Pages with an elevated token, or retry a denied operation through another route. If an organization policy or environment rule blocks deployment, preserve it and report the exact blocker.
 
@@ -22,6 +22,8 @@ The current connector cannot enable repository Pages settings or edit repository
 Pushes and pull requests run the checks only. Even a merge to `main` cannot upload a Pages artifact or deploy it. A release requires `workflow_dispatch` on `refs/heads/main`, the boolean `deploy_pages` input set to `true` for that run, and the repository variable `NHL_PAGES_ENABLED` set to `true`.
 
 Only the Pages build uploads `web/dist` after its browser checks pass. Deployment waits for Python and both web targets to pass and honors the existing environment approvals. It uses the tested artifact from that run without rebuilding or checking out other source.
+
+The first release succeeded with a [Node.js 20 deprecation warning](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/). GitHub ran `actions/upload-artifact`, `actions/configure-pages` and `actions/deploy-pages` on Node.js 24. Review these actions in a separate, controlled upgrade.
 
 The default token permission remains `contents: read`. Only the deploy job receives `pages: write` and `id-token: write`, as required by GitHub's official deployment action. It uses the `github-pages` environment, serial deployment concurrency and the built-in workflow token. `configure-pages` has `enablement: false`; it reads the administrator-enabled setup and cannot bootstrap access. Artifacts expire after one day.
 
